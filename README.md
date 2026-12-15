@@ -2,6 +2,14 @@
 
 A lightweight mobile API client, in the spirit of Postman, Bruno and Insomnia, for Android and iOS. Built with [Lynx](https://lynxjs.org) + ReactLynx and TypeScript (strict). All data stays on the device in SQLite, and secrets are kept in the platform keychain/keystore. No backend, accounts, sync or analytics.
 
+## Download Android APK
+
+**[Download Pocket Postman for Android](https://github.com/afryn123/Pocket-Postman/releases)**
+
+Open a published release, expand **Assets**, and download the `.apk` file (for example, `app-debug.apk`). The source-code ZIP and TAR.GZ files are for developers, not Android installers.
+
+Open the downloaded APK on your Android device to install it. If prompted, allow installation from the browser or file manager you used. Android 7.0 (API 24) or later is required. Once installed, the app runs without a computer, USB connection, or Lynx Go.
+
 ## Features
 
 - **Request builder**: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS, QUERY, CONNECT, TRACE and validated custom methods. Query params, headers (each can be toggled), timeout, and send/cancel.
