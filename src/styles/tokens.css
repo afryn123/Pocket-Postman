@@ -1,0 +1,42 @@
+/* Design tokens. Custom properties inherit to all descendants in Lynx, so
+   switching the class on the root view switches the theme. */
+
+.theme-dark {
+  --bg: #0f1115;
+  --surface: #171a21;
+  --surface-2: #1f232c;
+  --border: #2a2f3a;
+  --text: #e6e8ee;
+  --text-muted: #8b93a3;
+  --accent: #ff6c37;
+  --accent-text: #ffffff;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --json-key: #7dd3fc;
+  --json-string: #a5d6a7;
+  --json-number: #f9a825;
+  --json-boolean: #ce93d8;
+  --json-null: #9ca3af;
+}
+
+.theme-light {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef0f4;
+  --border: #d9dde5;
+  --text: #1a1d24;
+  --text-muted: #5f6878;
+  --accent: #e5531e;
+  --accent-text: #ffffff;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --warning: #b45309;
+  --overlay: rgba(0, 0, 0, 0.4);
+  --json-key: #0369a1;
+  --json-string: #2e7d32;
+  --json-number: #b45309;
+  --json-boolean: #7b1fa2;
+  --json-null: #6b7280;
+}

@@ -1,0 +1,42 @@
+# Generate the Xcode project with: xcodegen generate   (then: pod install)
+name: PocketHitAPI
+options:
+  bundleIdPrefix: com.pockethitapi
+  deploymentTarget:
+    iOS: "13.0"
+targets:
+  PocketHitAPI:
+    type: application
+    platform: iOS
+    sources:
+      - path: PocketHitAPI
+    resources:
+      # Produced by `pnpm build`; copied by the pre-build script below.
+      - path: PocketHitAPI/Resources
+        optional: true
+    info:
+      path: PocketHitAPI/Info.plist
+      properties:
+        CFBundleDisplayName: Pocket Postman
+        UILaunchStoryboardName: ""
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Allows testing plain http:// APIs. The app warns before sending
+        # credentials over HTTP; certificate validation for https stays on.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pockethitapi.app
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        OTHER_LDFLAGS: ["$(inherited)", "-lsqlite3"]
+    preBuildScripts:
+      - name: Copy Lynx bundle
+        script: |
+          BUNDLE="${SRCROOT}/../dist/main.lynx.bundle"
+          if [ ! -f "$BUNDLE" ]; then
+            echo "error: $BUNDLE not found. Run 'pnpm build' in the project root first."
+            exit 1
+          fi
+          mkdir -p "${SRCROOT}/PocketHitAPI/Resources"
+          cp "$BUNDLE" "${SRCROOT}/PocketHitAPI/Resources/main.lynx.bundle"

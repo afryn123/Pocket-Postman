@@ -1,0 +1,15 @@
+source 'https://cdn.cocoapods.org/'
+source 'https://github.com/lynx-family/Specs.git'
+
+platform :ios, '13.0'
+
+target 'PocketHitAPI' do
+  pod 'Lynx', '4.2.0', :subspecs => ['Framework']
+  pod 'PrimJS', '4.2.1', :subspecs => ['quickjs', 'napi']
+  # Http powers `fetch`; Image and Log are required by the engine.
+  pod 'LynxService', '4.2.0', :subspecs => ['Image', 'Log', 'Http']
+  pod 'SDWebImage', '5.15.5'
+  pod 'SDWebImageWebPCoder', '0.11.0'
+  # Provides <input> and <textarea>.
+  pod 'XElement', '4.2.0'
+end

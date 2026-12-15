@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- Keep the original artwork within the adaptive icon's central safe zone. -->
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:scaleX="0.9"
+        android:scaleY="0.9">
+        <group android:translateY="12">
+            <path
+                android:fillColor="#FFFFFF"
+                android:fillType="evenOdd"
+                android:pathData="M202 125 H289 C334 125 354 154 350 193 C346 232 318 258 274 258 H224 L211 306 Q208 318 194 324 L161 338 Q150 342 153 329 L178 235 L239 208 L232 234 L308 193 Q314 189 307 185 L232 150 Q224 146 226 155 L235 187 L183 193 Q174 194 177 184 L190 136 Q193 125 202 125Z" />
+            <path
+                android:fillColor="#00000000"
+                android:pathData="M140 168 L99 209 L140 250 M373 168 L414 209 L373 250"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="16"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round" />
+        </group>
+    </group>
+</vector>
