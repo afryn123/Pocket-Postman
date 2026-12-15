@@ -65,6 +65,7 @@ export function sanitizeDraft(
 
   const sanitized: RequestDraft = {
     ...draft,
+    url: redactUrl(draft.url, secrets),
     headers: draft.headers.map((h) =>
       isSensitiveHeader(h.key) ? { ...h, value: keepTemplate(h.value) } : h,
     ),

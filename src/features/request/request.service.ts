@@ -17,36 +17,46 @@ import {
 import type { HttpOutcome } from '../response/response.types.js';
 import { type PrepareResult, prepareRequest } from './request.builder.js';
 import * as repository from './request.repository.js';
-import type {
-  AuthSecrets,
-  RequestDraft,
-  SavedRequest,
-} from './request.types.js';
-
-async function writeAuthSecrets(requestId: string, draft: RequestDraft) {
-  const { bearerToken, basicPassword, apiKeyValue } = draft.auth;
-  const key = secretKeys.requestAuth(requestId);
-  if (bearerToken || basicPassword || apiKeyValue) {
-    const value: AuthSecrets = { bearerToken, basicPassword, apiKeyValue };
-    await secrets().set(key, JSON.stringify(value));
-  } else {
-    await secrets().remove(key);
-  }
-}
+import {
+  protectRequest,
+  type StoredRequestSecrets,
+} from './request.secrets.js';
+import type { RequestDraft, SavedRequest } from './request.types.js';
 
 async function withAuthSecrets(request: SavedRequest): Promise<SavedRequest> {
   const stored = await secrets().get(secretKeys.requestAuth(request.id));
-  const values = parseStoredJson<Partial<AuthSecrets>>(stored, {});
-  return { ...request, auth: { ...request.auth, ...values } };
+  const { privateFields, ...auth } = parseStoredJson<StoredRequestSecrets>(
+    stored,
+    {},
+  );
+  return { ...request, ...privateFields, auth: { ...request.auth, ...auth } };
 }
 
 /** Saves the draft to SQLite (auth secrets go to secure storage). */
 export async function saveRequest(draft: RequestDraft): Promise<SavedRequest> {
   const name = draft.name.trim();
   if (!name) throw new Error('Request name is required.');
-  const saved = await repository.upsertRequest({ ...draft, name });
-  await writeAuthSecrets(saved.id, draft);
-  return { ...saved, auth: draft.auth };
+  const id = draft.id ?? uuid();
+  const key = secretKeys.requestAuth(id);
+  const store = secrets();
+  const previous = await store.get(key);
+  const { publicDraft, stored } = protectRequest(draft);
+  if (
+    stored.bearerToken ||
+    stored.basicPassword ||
+    stored.apiKeyValue ||
+    stored.privateFields
+  ) {
+    await store.set(key, JSON.stringify(stored));
+  } else await store.remove(key);
+  try {
+    const saved = await repository.upsertRequest({ ...publicDraft, id, name });
+    return { ...saved, ...stored.privateFields, auth: draft.auth };
+  } catch (error) {
+    if (previous === null) await store.remove(key);
+    else await store.set(key, previous);
+    throw error;
+  }
 }
 
 export async function loadRequest(id: string): Promise<SavedRequest | null> {

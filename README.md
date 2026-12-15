@@ -14,6 +14,7 @@ Open the downloaded APK on your Android device to install it. If prompted, allow
 
 - **Request builder**: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS, QUERY, CONNECT, TRACE and validated custom methods. Query params, headers (each can be toggled), timeout, and send/cancel.
 - **Auth**: None, Bearer, Basic, API Key (header or query).
+- **cURL**: import a pasted Bash-style command into a new request, or copy the current request as cURL with values from the active environment.
 - **Body**: None, JSON (validated, with a formatter), Text, x-www-form-urlencoded, multipart/form-data (text fields only).
 - **Response viewer**: status, duration, size, headers. Pretty view is a collapsible JSON tree with syntax colors; Raw view shows the text; Copy is available. Large bodies are truncated for display, with a notice.
 - **Collections**: create, rename, delete, save, edit, duplicate, move and delete requests, and search.
@@ -42,6 +43,16 @@ pnpm build       # -> dist/main.lynx.bundle
 
 > **Why not Lynx Explorer?** The app relies on three custom native modules: `PocketDatabase` (SQLite), `PocketSecureStorage` (Keychain/Keystore) and `PocketClipboard`. A generic Lynx Explorer does not have them, so the app shows a "Native module … is not registered" screen there. Run it in the host apps below.
 > `pnpm dev` prints a QR code for Lynx Explorer, but Explorer only shows that error screen for this app. The host apps currently load the bundle from their own assets only; loading from the dev server needs a URL-capable template provider, which is not implemented yet.
+
+## Import and copy cURL
+
+On the Request screen, tap **Import cURL**, paste the command, then tap **Preview request** and **Open request**. Import only opens a new draft; use **Send** or **Save** when ready. Select the Bash format when copying cURL from browser developer tools. Bash quotes, multiline continuations, and common `$'…'` escaped strings are supported; PowerShell and Windows CMD quoting are not.
+
+Supported request options include URL, `-X`/`--request`, `-H`/`--header`, `-u`/`--user`, bearer auth, literal cookies, `--max-time`, `--data`, `--data-raw`, `--data-binary` (literal text), `--data-urlencode`, `--json`, `-G`/`--get`, `-I`/`--head`, and text-only `--form`/`--form-string`. File reads/uploads, stdin, proxy settings, shell expansions, and TLS verification overrides are rejected instead of executed or silently dropped. The app's native networking always follows redirects.
+
+Tap **Copy as cURL** to preview and copy a command for Bash, Git Bash, or WSL. Export validates the request and resolves the active environment exactly as Send does, including auth values. The copied text can contain credentials. Import/export does not send a network request or create a history entry.
+
+Saved imported credentials, including sensitive headers, query parameters, form fields and JSON fields, are kept in secure storage and restored when the request is reopened. Opaque text bodies are also kept in secure storage. The pasted command itself is not saved or logged.
 
 ## Android build
 
@@ -148,10 +159,11 @@ Schema version 1 is in `src/database/schema.ts`. The tables are `collections`, `
 
 ## Testing
 
-`pnpm test` runs 59 tests:
+`pnpm test` runs unit and SQLite integration tests:
 
 - **Unit**: variable interpolation, URL/query building, header construction and validation, auth (Bearer/Basic/API key), JSON validation, redaction, response formatting, timeout/cancel/error classification.
 - **Integration (SQLite)**: migrations and foreign keys, transaction rollback, request save/load/duplicate/delete, collections (cascade, move), environments (secret storage, unique keys), settings, history (search/filter/limit/sanitized recording).
+- **cURL**: shell quoting, supported flags, multipart and JSON round trips, environment-aware export, rejected shell/file/TLS operations, and secure save/load/duplicate/history behavior for imported credentials.
 
 ## Known limitations
 

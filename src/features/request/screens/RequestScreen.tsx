@@ -16,10 +16,13 @@ import { ResponseViewer } from '../../response/components/ResponseViewer.js';
 import type { HttpOutcome } from '../../response/response.types.js';
 import { AuthEditor } from '../components/AuthEditor.js';
 import { BodyEditor } from '../components/BodyEditor.js';
+import { CurlExportModal } from '../components/CurlExportModal.js';
+import { CurlImportModal } from '../components/CurlImportModal.js';
 import { MethodPicker } from '../components/MethodPicker.js';
 import { SaveRequestModal } from '../components/SaveRequestModal.js';
 import { methodWarning } from '../http-methods.js';
 import { activePairs } from '../request.builder.js';
+import { generateCurl } from '../request.curl.js';
 import { newDraft } from '../request.draft.js';
 import {
   prepareForSend,
@@ -50,6 +53,12 @@ export function RequestScreen() {
   const [sending, setSending] = useState(false);
   const [showMethods, setShowMethods] = useState(false);
   const [showSave, setShowSave] = useState(false);
+  const [showImport, setShowImport] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [curlExport, setCurlExport] = useState<{
+    command: string;
+    warnings: string[];
+  } | null>(null);
   const [insecure, setInsecure] = useState<PreparedRequest | null>(null);
   const running = useRef<RunningRequest | null>(null);
 
@@ -106,6 +115,28 @@ export function RequestScreen() {
     else setShowSave(true);
   };
 
+  const exportCurl = async () => {
+    'background only';
+    if (exporting) return;
+    setExporting(true);
+    setErrors([]);
+    try {
+      const result = await prepareForSend(draft, activeEnvironmentId);
+      if (!result.ok) {
+        setErrors(result.errors);
+        return;
+      }
+      setCurlExport({
+        command: generateCurl(result.request),
+        warnings: result.request.warnings,
+      });
+    } catch (error) {
+      notifyError(error);
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const warning = methodWarning(draft.method);
 
   return (
@@ -130,6 +161,23 @@ export function RequestScreen() {
       </view>
       <scroll-view className="screen-scroll" scroll-orientation="vertical">
         <view className="screen-content">
+          <view className="row" style={{ marginBottom: '12px' }}>
+            <Button
+              label="Import cURL"
+              small
+              variant="ghost"
+              disabled={sending}
+              onTap={() => setShowImport(true)}
+            />
+            <view className="spacer-s" />
+            <Button
+              label={exporting ? 'Preparing…' : 'Copy as cURL'}
+              small
+              variant="ghost"
+              disabled={exporting}
+              onTap={exportCurl}
+            />
+          </view>
           <view className="row">
             <view className="grow">
               <TextField
@@ -247,6 +295,34 @@ export function RequestScreen() {
         </view>
       </scroll-view>
 
+      {showImport ? (
+        <CurlImportModal
+          onClose={() => setShowImport(false)}
+          onImport={(imported) => {
+            'background only';
+            openDraft(imported);
+            setShowImport(false);
+            setOutcome(null);
+            setErrors([]);
+            setWarnings([]);
+            setConfigTab(imported.bodyType === 'none' ? 'params' : 'body');
+            notify('cURL imported as a new request');
+          }}
+        />
+      ) : null}
+      {curlExport ? (
+        <CurlExportModal
+          command={curlExport.command}
+          warnings={curlExport.warnings}
+          onClose={() => setCurlExport(null)}
+          onCopied={() => {
+            'background only';
+            setCurlExport(null);
+            notify('cURL copied to clipboard');
+          }}
+          onError={notifyError}
+        />
+      ) : null}
       {showMethods ? (
         <MethodPicker
           current={draft.method}
